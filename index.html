@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Lumen — Your Personal AI</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #ffffff;
+    --bg-secondary: #f5f5f3;
+    --bg-tertiary: #eeede9;
+    --text: #1a1a1a;
+    --text-secondary: #6b6b67;
+    --text-tertiary: #9a9994;
+    --border: rgba(0,0,0,0.12);
+    --border-secondary: rgba(0,0,0,0.22);
+    --accent: #534AB7;
+    --accent-light: #EEEDFE;
+    --accent-dark: #3C3489;
+    --teal: #0F6E56;
+    --teal-light: #E1F5EE;
+    --blue: #185FA5;
+    --blue-light: #E6F1FB;
+    --amber: #854F0B;
+    --amber-light: #FAEEDA;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-xl: 16px;
+    --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1c1a;
+      --bg-secondary: #252523;
+      --bg-tertiary: #2e2e2b;
+      --text: #f0ede6;
+      --text-secondary: #a8a49c;
+      --text-tertiary: #6e6b64;
+      --border: rgba(255,255,255,0.1);
+      --border-secondary: rgba(255,255,255,0.18);
+      --accent: #7F77DD;
+      --accent-light: #26215C;
+      --accent-dark: #AFA9EC;
+      --teal: #5DCAA5;
+      --teal-light: #04342C;
+      --blue: #85B7EB;
+      --blue-light: #042C53;
+      --amber: #EF9F27;
+      --amber-light: #412402;
+    }
+  }
+
+  html, body { height: 100%; font-family: var(--font); background: var(--bg-tertiary); color: var(--text); }
+
+  .app { display: flex; height: 100vh; max-width: 1100px; margin: 0 auto; background: var(--bg); box-shadow: 0 0 0 0.5px var(--border); }
+
+  /* Sidebar */
+  .sidebar { width: 220px; min-width: 220px; border-right: 0.5px solid var(--border); display: flex; flex-direction: column; padding: 1.25rem 1rem; gap: 4px; }
+  .logo { display: flex; align-items: center; gap: 10px; padding-bottom: 1.25rem; border-bottom: 0.5px solid var(--border); margin-bottom: 0.5rem; }
+  .logo-icon { width: 32px; height: 32px; border-radius: 9px; background: linear-gradient(135deg, #534AB7, #1D9E75); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .logo-icon i { color: #fff; font-size: 18px; }
+  .logo-name { font-size: 18px; font-weight: 600; color: var(--text); letter-spacing: -0.3px; }
+  .nav-btn { display: flex; align-items: center; gap: 10px; padding: 9px 11px; border-radius: var(--radius-md); cursor: pointer; font-size: 14px; color: var(--text-secondary); border: none; background: none; width: 100%; text-align: left; transition: background 0.12s, color 0.12s; }
+  .nav-btn:hover { background: var(--bg-secondary); color: var(--text); }
+  .nav-btn.active { background: var(--bg-secondary); color: var(--text); font-weight: 500; }
+  .nav-btn i { font-size: 18px; flex-shrink: 0; }
+  .sidebar-bottom { margin-top: auto; padding-top: 1rem; border-top: 0.5px solid var(--border); display: flex; flex-direction: column; gap: 4px; }
+
+  /* Main area */
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .topbar { padding: 1rem 1.5rem; border-bottom: 0.5px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+  .greeting { font-size: 15px; font-weight: 500; }
+  .topbar-right { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .pill { font-size: 12px; padding: 4px 11px; border-radius: 20px; background: var(--bg-secondary); border: 0.5px solid var(--border); color: var(--text-secondary); }
+  .pill.accent { background: var(--accent-light); color: var(--accent); border-color: transparent; }
+
+  /* Panels */
+  .panel { display: none; flex-direction: column; flex: 1; overflow: hidden; }
+  .panel.active { display: flex; }
+  .panel-content { flex: 1; padding: 1.5rem; overflow-y: auto; display: flex; flex-direction: column; gap: 1.25rem; }
+
+  /* Stats */
+  .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .stat-card { background: var(--bg-secondary); border-radius: var(--radius-md); padding: 0.9rem 1rem; }
+  .stat-label { font-size: 12px; color: var(--text-secondary); margin-bottom: 5px; display: flex; align-items: center; gap: 6px; }
+  .stat-label i { font-size: 14px; }
+  .stat-val { font-size: 22px; font-weight: 600; color: var(--text); }
+
+  /* Quick tools */
+  .tools-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .tool-card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1rem; cursor: pointer; transition: background 0.12s; display: flex; flex-direction: column; gap: 8px; }
+  .tool-card:hover { background: var(--bg-secondary); }
+  .tool-icon { width: 34px; height: 34px; border-radius: 9px; display: flex; align-items: center; justify-content: center; }
+  .tool-icon i { font-size: 18px; }
+  .tool-name { font-size: 13px; font-weight: 500; color: var(--text); }
+  .tool-desc { font-size: 12px; color: var(--text-secondary); line-height: 1.4; }
+  .section-label { font-size: 11px; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; }
+
+  /* Chat */
+  .chat-wrap { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .messages { flex: 1; padding: 1.25rem 1.5rem; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
+  .msg { display: flex; gap: 10px; align-items: flex-start; }
+  .msg.user { flex-direction: row-reverse; }
+  .avatar { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; flex-shrink: 0; }
+  .avatar.lumen { background: var(--accent); color: #fff; }
+  .avatar.user { background: var(--bg-secondary); color: var(--text); border: 0.5px solid var(--border); }
+  .bubble { max-width: 75%; padding: 10px 14px; border-radius: 14px; font-size: 14px; line-height: 1.55; }
+  .bubble.lumen { background: var(--bg-secondary); border-radius: 4px 14px 14px 14px; color: var(--text); }
+  .bubble.user { background: var(--accent); color: #fff; border-radius: 14px 4px 14px 14px; }
+  .input-row { padding: 1rem 1.5rem; border-top: 0.5px solid var(--border); display: flex; gap: 10px; align-items: center; flex-shrink: 0; }
+  .chat-input { flex: 1; padding: 10px 16px; font-size: 14px; border-radius: 24px; border: 0.5px solid var(--border-secondary); background: var(--bg-secondary); color: var(--text); outline: none; font-family: var(--font); transition: border-color 0.12s; }
+  .chat-input:focus { border-color: var(--accent); }
+  .chat-input::placeholder { color: var(--text-tertiary); }
+  .send-btn { width: 38px; height: 38px; border-radius: 50%; background: var(--accent); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background 0.12s; }
+  .send-btn:hover { background: var(--accent-dark); }
+  .send-btn i { color: #fff; font-size: 18px; }
+  .typing-dots { display: flex; gap: 4px; align-items: center; height: 20px; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--text-tertiary); animation: blink 1.2s infinite; }
+  .dot:nth-child(2) { animation-delay: 0.2s; }
+  .dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes blink { 0%,80%,100%{opacity:0.25} 40%{opacity:1} }
+
+  /* Journal */
+  .journal-list { display: flex; flex-direction: column; gap: 10px; }
+  .journal-entry { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1rem 1.25rem; }
+  .journal-entry-date { font-size: 11px; color: var(--text-tertiary); margin-bottom: 4px; }
+  .journal-entry-text { font-size: 14px; color: var(--text); line-height: 1.6; }
+  .journal-new { display: flex; flex-direction: column; gap: 10px; }
+  textarea { width: 100%; padding: 12px 14px; border-radius: var(--radius-lg); border: 0.5px solid var(--border-secondary); background: var(--bg-secondary); color: var(--text); font-family: var(--font); font-size: 14px; line-height: 1.6; resize: vertical; outline: none; min-height: 120px; transition: border-color 0.12s; }
+  textarea:focus { border-color: var(--accent); }
+  .btn { padding: 9px 18px; border-radius: var(--radius-md); border: none; cursor: pointer; font-size: 14px; font-weight: 500; font-family: var(--font); transition: background 0.12s; }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-dark); }
+  .btn-ghost { background: var(--bg-secondary); color: var(--text); border: 0.5px solid var(--border); }
+  .btn-ghost:hover { background: var(--bg-tertiary); }
+  .empty-state { text-align: center; padding: 3rem 1rem; color: var(--text-tertiary); font-size: 14px; }
+  .empty-state i { font-size: 36px; display: block; margin-bottom: 10px; }
+
+  /* Tasks */
+  .task-add-row { display: flex; gap: 8px; }
+  .task-input { flex: 1; padding: 9px 14px; border-radius: var(--radius-md); border: 0.5px solid var(--border-secondary); background: var(--bg-secondary); color: var(--text); font-family: var(--font); font-size: 14px; outline: none; transition: border-color 0.12s; }
+  .task-input:focus { border-color: var(--accent); }
+  .task-list { display: flex; flex-direction: column; gap: 6px; }
+  .task-item { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-md); transition: background 0.12s; }
+  .task-item:hover { background: var(--bg-secondary); }
+  .task-check { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--border-secondary); background: none; cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: background 0.12s, border-color 0.12s; }
+  .task-check.done { background: var(--accent); border-color: var(--accent); }
+  .task-check.done i { color: #fff; font-size: 11px; display: block; }
+  .task-check i { display: none; }
+  .task-text { flex: 1; font-size: 14px; color: var(--text); }
+  .task-text.done { text-decoration: line-through; color: var(--text-tertiary); }
+  .task-del { background: none; border: none; cursor: pointer; color: var(--text-tertiary); font-size: 16px; padding: 2px; border-radius: 4px; }
+  .task-del:hover { color: #E24B4A; background: #FCEBEB; }
+
+  /* Ideas */
+  .ideas-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .idea-card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1rem 1.25rem; }
+  .idea-tag { font-size: 11px; padding: 3px 9px; border-radius: 20px; display: inline-block; margin-bottom: 7px; background: var(--accent-light); color: var(--accent); }
+  .idea-text { font-size: 14px; color: var(--text); line-height: 1.55; }
+
+  /* Mobile */
+  @media (max-width: 640px) {
+    .sidebar { display: none; }
+    .stats-row { grid-template-columns: repeat(3, 1fr); }
+    .tools-grid { grid-template-columns: repeat(2, 1fr); }
+    .ideas-grid { grid-template-columns: 1fr; }
+    .topbar { padding: 0.85rem 1rem; }
+    .panel-content { padding: 1rem; }
+    .messages { padding: 1rem; }
+    .input-row { padding: 0.85rem 1rem; }
+    .bottom-nav { display: flex; }
+  }
+
+  .bottom-nav { display: none; position: fixed; bottom: 0; left: 0; right: 0; background: var(--bg); border-top: 0.5px solid var(--border); padding: 8px 0 env(safe-area-inset-bottom); justify-content: space-around; }
+  .bottom-nav-btn { display: flex; flex-direction: column; align-items: center; gap: 2px; background: none; border: none; cursor: pointer; color: var(--text-tertiary); font-size: 10px; padding: 4px 12px; }
+  .bottom-nav-btn i { font-size: 22px; }
+  .bottom-nav-btn.active { color: var(--accent); }
+
+  /* API key setup */
+  .setup-card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-xl); padding: 2rem; max-width: 420px; margin: auto; }
+  .setup-title { font-size: 20px; font-weight: 600; margin-bottom: 8px; }
+  .setup-sub { font-size: 14px; color: var(--text-secondary); margin-bottom: 1.5rem; line-height: 1.55; }
+  .api-input { width: 100%; padding: 10px 14px; border-radius: var(--radius-md); border: 0.5px solid var(--border-secondary); background: var(--bg-secondary); color: var(--text); font-family: var(--font); font-size: 14px; outline: none; margin-bottom: 10px; }
+  .api-input:focus { border-color: var(--accent); }
+  .api-note { font-size: 12px; color: var(--text-tertiary); margin-top: 10px; line-height: 1.5; }
+</style>
+</head>
+<body>
+
+<div class="app" id="app" style="display:none;">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-icon"><i class="ti ti-sparkles"></i></div>
+      <span class="logo-name">Lumen</span>
+    </div>
+    <button class="nav-btn active" onclick="switchTab('chat',this)"><i class="ti ti-message-circle"></i> Chat</button>
+    <button class="nav-btn" onclick="switchTab('journal',this)"><i class="ti ti-notebook"></i> Journal</button>
+    <button class="nav-btn" onclick="switchTab('tasks',this)"><i class="ti ti-circle-check"></i> Tasks</button>
+    <button class="nav-btn" onclick="switchTab('ideas',this)"><i class="ti ti-bulb"></i> Ideas</button>
+    <div class="sidebar-bottom">
+      <button class="nav-btn" onclick="switchTab('settings',this)"><i class="ti ti-settings"></i> Settings</button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="main">
+    <div class="topbar">
+      <span class="greeting" id="greeting"></span>
+      <div class="topbar-right">
+        <span class="pill" id="date-pill"></span>
+        <span class="pill accent">Lumen v1</span>
+      </div>
+    </div>
+
+    <!-- Chat Panel -->
+    <div class="panel active" id="panel-chat">
+      <div class="panel-content" style="padding-bottom: 0; gap: 1rem;">
+        <div>
+          <div class="section-label">Today at a glance</div>
+          <div class="stats-row">
+            <div class="stat-card">
+              <div class="stat-label"><i class="ti ti-notebook"></i> Journal</div>
+              <div class="stat-val" id="stat-journal">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label"><i class="ti ti-circle-check"></i> Tasks</div>
+              <div class="stat-val" id="stat-tasks">0/0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label"><i class="ti ti-bulb"></i> Ideas</div>
+              <div class="stat-val" id="stat-ideas">0</div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="section-label">Quick actions</div>
+          <div class="tools-grid">
+            <div class="tool-card" onclick="quickPrompt('Help me brainstorm ideas about: ')">
+              <div class="tool-icon" style="background:var(--accent-light)"><i class="ti ti-bulb" style="color:var(--accent)"></i></div>
+              <div class="tool-name">Brainstorm</div>
+              <div class="tool-desc">Generate ideas fast</div>
+            </div>
+            <div class="tool-card" onclick="quickPrompt('Help me write: ')">
+              <div class="tool-icon" style="background:var(--teal-light)"><i class="ti ti-pencil" style="color:var(--teal)"></i></div>
+              <div class="tool-name">Write</div>
+              <div class="tool-desc">Draft & edit content</div>
+            </div>
+            <div class="tool-card" onclick="quickPrompt('Help me with this code: ')">
+              <div class="tool-icon" style="background:var(--blue-light)"><i class="ti ti-code" style="color:var(--blue)"></i></div>
+              <div class="tool-name">Code</div>
+              <div class="tool-desc">Debug & build</div>
+            </div>
+            <div class="tool-card" onclick="quickPrompt('Help me reflect on my day. Here\'s what happened: ')">
+              <div class="tool-icon" style="background:var(--amber-light)"><i class="ti ti-notebook" style="color:var(--amber)"></i></div>
+              <div class="tool-name">Reflect</div>
+              <div class="tool-desc">Journal with AI help</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="chat-wrap">
+        <div class="messages" id="messages"></div>
+        <div class="input-row">
+          <input class="chat-input" id="chat-input" placeholder="Ask Lumen anything…" onkeydown="handleKey(event)" />
+          <button class="send-btn" onclick="sendChat()" aria-label="Send"><i class="ti ti-arrow-up"></i></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Journal Panel -->
+    <div class="panel" id="panel-journal">
+      <div class="panel-content">
+        <div>
+          <div class="section-label">New entry</div>
+          <div class="journal-new">
+            <textarea id="journal-input" placeholder="What's on your mind today?"></textarea>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-primary" onclick="saveJournal()">Save entry</button>
+              <button class="btn btn-ghost" onclick="aiJournal()">✦ Help me write</button>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="section-label">Past entries</div>
+          <div class="journal-list" id="journal-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tasks Panel -->
+    <div class="panel" id="panel-tasks">
+      <div class="panel-content">
+        <div>
+          <div class="section-label">Add a task</div>
+          <div class="task-add-row">
+            <input class="task-input" id="task-input" placeholder="What do you need to do?" onkeydown="if(event.key==='Enter')addTask()" />
+            <button class="btn btn-primary" onclick="addTask()">Add</button>
+          </div>
+        </div>
+        <div>
+          <div class="section-label">Your tasks</div>
+          <div class="task-list" id="task-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ideas Panel -->
+    <div class="panel" id="panel-ideas">
+      <div class="panel-content">
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input class="task-input" id="idea-topic" placeholder="Topic to brainstorm…" style="flex:1;" onkeydown="if(event.key==='Enter')generateIdeas()" />
+          <button class="btn btn-primary" onclick="generateIdeas()">✦ Generate</button>
+        </div>
+        <div class="ideas-grid" id="ideas-grid">
+          <div class="empty-state" style="grid-column:1/-1;"><i class="ti ti-bulb"></i>Enter a topic above to generate ideas with Lumen</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings Panel -->
+    <div class="panel" id="panel-settings">
+      <div class="panel-content">
+        <div class="section-label">API Key</div>
+        <div class="setup-card" style="margin:0;max-width:100%;">
+          <p style="font-size:14px;color:var(--text-secondary);margin-bottom:10px;">Your Anthropic API key is stored locally in your browser only. It is never sent anywhere except directly to Anthropic's API.</p>
+          <input class="api-input" id="settings-key" type="password" placeholder="sk-ant-…" />
+          <button class="btn btn-primary" onclick="saveKey()">Save key</button>
+          <p class="api-note">Get a key at <a href="https://console.anthropic.com" target="_blank" style="color:var(--accent)">console.anthropic.com</a> → API Keys.</p>
+        </div>
+        <div class="section-label" style="margin-top:1rem;">About</div>
+        <div style="font-size:14px;color:var(--text-secondary);line-height:1.6;">
+          Lumen is your personal AI assistant, powered by Claude (Anthropic). All journal entries and tasks are stored locally in your browser.
+        </div>
+        <button class="btn btn-ghost" style="width:fit-content;color:#E24B4A;margin-top:0.5rem;" onclick="clearData()">Clear all local data</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Mobile Bottom Nav -->
+<nav class="bottom-nav" id="bottom-nav">
+  <button class="bottom-nav-btn active" onclick="switchTab('chat',this)"><i class="ti ti-message-circle"></i>Chat</button>
+  <button class="bottom-nav-btn" onclick="switchTab('journal',this)"><i class="ti ti-notebook"></i>Journal</button>
+  <button class="bottom-nav-btn" onclick="switchTab('tasks',this)"><i class="ti ti-circle-check"></i>Tasks</button>
+  <button class="bottom-nav-btn" onclick="switchTab('ideas',this)"><i class="ti ti-bulb"></i>Ideas</button>
+  <button class="bottom-nav-btn" onclick="switchTab('settings',this)"><i class="ti ti-settings"></i>Settings</button>
+</nav>
+
+<!-- API Key Setup Screen -->
+<div id="setup-screen" style="display:flex;height:100vh;align-items:center;justify-content:center;padding:1.5rem;background:var(--bg-tertiary);">
+  <div class="setup-card">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:1.25rem;">
+      <div class="logo-icon"><i class="ti ti-sparkles"></i></div>
+      <span style="font-size:20px;font-weight:600;">Welcome to Lumen</span>
+    </div>
+    <p class="setup-sub">To get started, enter your Anthropic API key. It's stored only in your browser — never on any server.</p>
+    <input class="api-input" id="setup-key" type="password" placeholder="sk-ant-…" />
+    <button class="btn btn-primary" style="width:100%;" onclick="startWithKey()">Get started</button>
+    <p class="api-note">Don't have a key? Get one free at <a href="https://console.anthropic.com" target="_blank" style="color:var(--accent)">console.anthropic.com</a> → API Keys.</p>
+  </div>
+</div>
+
+<script>
+  let API_KEY = localStorage.getItem('lumen_api_key') || '';
+  let chatHistory = [];
+  let tasks = JSON.parse(localStorage.getItem('lumen_tasks') || '[]');
+  let journal = JSON.parse(localStorage.getItem('lumen_journal') || '[]');
+  let ideas = JSON.parse(localStorage.getItem('lumen_ideas') || '[]');
+
+  function init() {
+    if (API_KEY) {
+      document.getElementById('setup-screen').style.display = 'none';
+      document.getElementById('app').style.display = 'flex';
+      document.getElementById('settings-key').value = API_KEY;
+      setGreeting();
+      renderTasks();
+      renderJournal();
+      renderIdeas();
+      updateStats();
+      addLumenMessage("Hey! I'm Lumen, your personal AI. I can help you brainstorm, write, code, and reflect. What's on your mind?");
+    }
+  }
+
+  function startWithKey() {
+    const k = document.getElementById('setup-key').value.trim();
+    if (!k.startsWith('sk-')) return alert('Please enter a valid Anthropic API key (starts with sk-ant-).');
+    API_KEY = k;
+    localStorage.setItem('lumen_api_key', k);
+    init();
+  }
+
+  function saveKey() {
+    const k = document.getElementById('settings-key').value.trim();
+    if (!k.startsWith('sk-')) return alert('Please enter a valid key.');
+    API_KEY = k;
+    localStorage.setItem('lumen_api_key', k);
+    alert('Key saved!');
+  }
+
+  function setGreeting() {
+    const h = new Date().getHours();
+    document.getElementById('greeting').textContent = (h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening') + ' ✦';
+    document.getElementById('date-pill').textContent = new Date().toLocaleDateString('en-AU', { weekday: 'short', month: 'short', day: 'numeric' });
+  }
+
+  function switchTab(tab, btn) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('panel-' + tab).classList.add('active');
+    document.querySelectorAll('.nav-btn, .bottom-nav-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('[onclick*="switchTab(\'' + tab + '\'"]').forEach(b => b.classList.add('active'));
+  }
+
+  function updateStats() {
+    document.getElementById('stat-journal').textContent = journal.length;
+    const done = tasks.filter(t => t.done).length;
+    document.getElementById('stat-tasks').textContent = done + '/' + tasks.length;
+    document.getElementById('stat-ideas').textContent = ideas.length;
+  }
+
+  // --- Chat ---
+  function addLumenMessage(text) {
+    const el = document.createElement('div');
+    el.className = 'msg';
+    el.innerHTML = `<div class="avatar lumen">L</div><div class="bubble lumen">${escHtml(text)}</div>`;
+    document.getElementById('messages').appendChild(el);
+    scrollMessages();
+  }
+
+  function addUserMessage(text) {
+    const el = document.createElement('div');
+    el.className = 'msg user';
+    el.innerHTML = `<div class="avatar user">Y</div><div class="bubble user">${escHtml(text)}</div>`;
+    document.getElementById('messages').appendChild(el);
+    scrollMessages();
+  }
+
+  function addTyping() {
+    const el = document.createElement('div');
+    el.className = 'msg'; el.id = 'typing';
+    el.innerHTML = `<div class="avatar lumen">L</div><div class="bubble lumen"><div class="typing-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div>`;
+    document.getElementById('messages').appendChild(el);
+    scrollMessages();
+  }
+
+  function scrollMessages() {
+    const m = document.getElementById('messages');
+    m.scrollTop = m.scrollHeight;
+  }
+
+  function escHtml(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+  }
+
+  function handleKey(e) { if (e.key === 'Enter' && !e.shiftKey) sendChat(); }
+
+  function quickPrompt(text) {
+    document.getElementById('chat-input').value = text;
+    document.getElementById('chat-input').focus();
+  }
+
+  async function sendChat() {
+    const input = document.getElementById('chat-input');
+    const text = input.value.trim();
+    if (!text) return;
+    input.value = '';
+    addUserMessage(text);
+    chatHistory.push({ role: 'user', content: text });
+    addTyping();
+    const reply = await callClaude(chatHistory);
+    document.getElementById('typing')?.remove();
+    addLumenMessage(reply);
+    chatHistory.push({ role: 'assistant', content: reply });
+  }
+
+  async function callClaude(messages, systemOverride) {
+    const system = systemOverride || "You are Lumen, a warm, concise, and helpful personal AI assistant. You help with journaling, tasks, writing, coding, and brainstorming. Keep replies conversational and clear. Use markdown lightly if helpful.";
+    try {
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-api-key': API_KEY, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+        body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 1000, system, messages })
+      });
+      const data = await res.json();
+      if (data.error) return 'Error: ' + data.error.message;
+      return data.content?.map(b => b.text || '').join('') || 'No response.';
+    } catch (e) {
+      return 'Connection error. Please check your API key in Settings.';
+    }
+  }
+
+  // --- Journal ---
+  async function aiJournal() {
+    const t = document.getElementById('journal-input').value.trim();
+    const prompt = t ? `Help me expand this journal entry into a thoughtful reflection: "${t}"` : "Help me write a reflective journal entry for today. Ask me one question to get started.";
+    const reply = await callClaude([{ role: 'user', content: prompt }], "You are a thoughtful journaling coach. Help users reflect meaningfully and honestly. Be warm and concise.");
+    document.getElementById('journal-input').value = reply;
+  }
+
+  function saveJournal() {
+    const text = document.getElementById('journal-input').value.trim();
+    if (!text) return;
+    const entry = { text, date: new Date().toISOString() };
+    journal.unshift(entry);
+    localStorage.setItem('lumen_journal', JSON.stringify(journal));
+    document.getElementById('journal-input').value = '';
+    renderJournal();
+    updateStats();
+  }
+
+  function renderJournal() {
+    const list = document.getElementById('journal-list');
+    if (!journal.length) { list.innerHTML = '<div class="empty-state"><i class="ti ti-notebook"></i>No entries yet. Write your first one above.</div>'; return; }
+    list.innerHTML = journal.map((e, i) => `
+      <div class="journal-entry">
+        <div class="journal-entry-date">${new Date(e.date).toLocaleDateString('en-AU', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</div>
+        <div class="journal-entry-text">${escHtml(e.text)}</div>
+        <button onclick="deleteJournal(${i})" style="margin-top:8px;background:none;border:none;font-size:12px;color:var(--text-tertiary);cursor:pointer;">Delete</button>
+      </div>`).join('');
+  }
+
+  function deleteJournal(i) { journal.splice(i,1); localStorage.setItem('lumen_journal', JSON.stringify(journal)); renderJournal(); updateStats(); }
+
+  // --- Tasks ---
+  function addTask() {
+    const input = document.getElementById('task-input');
+    const text = input.value.trim();
+    if (!text) return;
+    tasks.unshift({ text, done: false, id: Date.now() });
+    input.value = '';
+    localStorage.setItem('lumen_tasks', JSON.stringify(tasks));
+    renderTasks(); updateStats();
+  }
+
+  function toggleTask(id) {
+    const t = tasks.find(t => t.id === id);
+    if (t) t.done = !t.done;
+    localStorage.setItem('lumen_tasks', JSON.stringify(tasks));
+    renderTasks(); updateStats();
+  }
+
+  function deleteTask(id) {
+    tasks = tasks.filter(t => t.id !== id);
+    localStorage.setItem('lumen_tasks', JSON.stringify(tasks));
+    renderTasks(); updateStats();
+  }
+
+  function renderTasks() {
+    const list = document.getElementById('task-list');
+    if (!tasks.length) { list.innerHTML = '<div class="empty-state"><i class="ti ti-circle-check"></i>No tasks yet. Add one above.</div>'; return; }
+    list.innerHTML = tasks.map(t => `
+      <div class="task-item">
+        <div class="task-check ${t.done ? 'done' : ''}" onclick="toggleTask(${t.id})"><i class="ti ti-check"></i></div>
+        <span class="task-text ${t.done ? 'done' : ''}">${escHtml(t.text)}</span>
+        <button class="task-del" onclick="deleteTask(${t.id})" aria-label="Delete task"><i class="ti ti-x"></i></button>
+      </div>`).join('');
+  }
+
+  // --- Ideas ---
+  async function generateIdeas() {
+    const topic = document.getElementById('idea-topic').value.trim();
+    if (!topic) return;
+    const grid = document.getElementById('ideas-grid');
+    grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;"><i class="ti ti-loader" style="animation:spin 1s linear infinite;"></i>Generating ideas…</div>';
+    const reply = await callClaude([{ role: 'user', content: `Generate 6 creative and distinct ideas about: "${topic}". Return ONLY a JSON array like [{"tag":"Category","idea":"..."}]. No extra text.` }], "You are a creative brainstorming assistant. Return only valid JSON.");
+    try {
+      const clean = reply.replace(/```json|```/g,'').trim();
+      const parsed = JSON.parse(clean);
+      ideas = parsed.map(i => ({ ...i, topic, date: new Date().toISOString() }));
+      localStorage.setItem('lumen_ideas', JSON.stringify(ideas));
+      renderIdeas(); updateStats();
+    } catch(e) {
+      grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">${escHtml(reply)}</div>`;
+    }
+  }
+
+  function renderIdeas() {
+    const grid = document.getElementById('ideas-grid');
+    if (!ideas.length) { grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;"><i class="ti ti-bulb"></i>Enter a topic above to generate ideas</div>'; return; }
+    grid.innerHTML = ideas.map(i => `
+      <div class="idea-card">
+        <span class="idea-tag">${escHtml(i.tag || 'Idea')}</span>
+        <div class="idea-text">${escHtml(i.idea)}</div>
+      </div>`).join('');
+  }
+
+  function clearData() {
+    if (!confirm('Clear all journal entries, tasks, and ideas? This cannot be undone.')) return;
+    localStorage.removeItem('lumen_tasks'); localStorage.removeItem('lumen_journal'); localStorage.removeItem('lumen_ideas');
+    tasks = []; journal = []; ideas = [];
+    renderTasks(); renderJournal(); renderIdeas(); updateStats();
+  }
+
+  // Spinner keyframe
+  const style = document.createElement('style');
+  style.textContent = '@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}';
+  document.head.appendChild(style);
+
+  init();
+</script>
+</body>
+</html>
